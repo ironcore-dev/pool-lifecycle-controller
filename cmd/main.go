@@ -96,13 +96,8 @@ func main() {
 
 	ctx := ctrl.SetupSignalHandler()
 
-	ironCoreConfigured := ironCoreCfgOpts.Kubeconfig != "" ||
-		ironCoreCfgOpts.KubeconfigSecretName != "" ||
-		ironCoreCfgOpts.BootstrapKubeconfig != ""
-	if !ironCoreConfigured {
-		setupLog.Error(nil, "Must specify the IronCore cluster config via "+
-			"--ironcore-kubeconfig, --ironcore-kubeconfig-secret-name or --ironcore-bootstrap-kubeconfig")
-		os.Exit(1)
+	if ironcoreconfig.UsesInClusterConfig(&ironCoreCfgOpts) {
+		setupLog.Info("No IronCore kubeconfig configured, using in-cluster service account for the IronCore API")
 	}
 
 	localGetter, err := configutils.NewGetter(configutils.GetterOptions{Name: "management"})

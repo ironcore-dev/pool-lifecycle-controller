@@ -36,3 +36,14 @@ var (
 
 	GetConfigOrDie = Getter.GetConfigOrDie
 )
+
+// UsesInClusterConfig reports whether no explicit IronCore kubeconfig source is configured.
+// In that case GetConfig falls back to the default config, i.e. the pod's service account
+// (or $KUBECONFIG when running out of cluster). This only works when the IronCore API is
+// served by the cluster the controller runs in (e.g. the aggregated ironcore-apiserver).
+func UsesInClusterConfig(o *config.GetConfigOptions) bool {
+	return o.Kubeconfig == "" &&
+		o.KubeconfigSecretName == "" &&
+		o.BootstrapKubeconfig == "" &&
+		!o.RotateCertificates
+}
