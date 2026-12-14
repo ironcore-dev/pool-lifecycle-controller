@@ -16,6 +16,19 @@ it while IronCore VMs are still running would drop those workloads.
 > `Machine` and IronCore `Machine`/`MachinePool` types, so there is nothing to `make install` and
 > no `config/samples` to apply.
 
+## IronCore API access
+
+The controller talks to two API servers: the management cluster it runs in (CAPI `Machines`) and
+the IronCore API (`compute.ironcore.dev`). The IronCore connection is configured via:
+
+- `--ironcore-kubeconfig` / `--ironcore-kubeconfig-secret-name`: use an existing kubeconfig.
+- `--ironcore-bootstrap-kubeconfig` (optionally with `--ironcore-rotate-certificates`): request a
+  client certificate for `compute.ironcore.dev:system:pool-lifecycle-controller` via a CSR.
+- **None of the above**: use the pod's service account (in-cluster config). This works when the
+  IronCore API is served by the same cluster the controller runs in (e.g. the aggregated
+  `ironcore-apiserver`). The `manager-role` already grants the required `compute.ironcore.dev`
+  permissions to the `controller-manager` service account.
+
 
 ## Contributing
 
